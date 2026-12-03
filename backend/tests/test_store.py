@@ -172,6 +172,13 @@ async def test_supabase_errors_become_generic_storage_errors_without_leaking_sec
         await store.list_alerts(ALICE)
 
 
+def test_auth_headers_match_the_key_format() -> None:
+    legacy_jwt = "eyJhbGciOiJIUzI1NiJ9.payload.signature"
+    assert SupabaseStore.auth_headers(legacy_jwt) == {"apikey": legacy_jwt, "Authorization": f"Bearer {legacy_jwt}"}
+    # New-style opaque secret keys must not be sent as a Bearer token.
+    assert SupabaseStore.auth_headers("sb_secret_abc123") == {"apikey": "sb_secret_abc123"}
+
+
 def test_build_store_picks_supabase_only_when_fully_configured(tmp_path) -> None:
     sqlite_only = Settings(_env_file=None, sqlite_path=str(tmp_path / "x.db"))
     assert build_store(sqlite_only).kind == "sqlite"

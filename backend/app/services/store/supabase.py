@@ -29,9 +29,18 @@ class SupabaseStore:
         key = settings.supabase_service_role_key.get_secret_value()
         self._client = client or httpx.AsyncClient(
             base_url=f"{settings.supabase_url.rstrip('/')}/rest/v1",
-            headers={"apikey": key, "Authorization": f"Bearer {key}"},
+            headers=self.auth_headers(key),
             timeout=10.0,
         )
+
+    @staticmethod
+    def auth_headers(key: str) -> dict[str, str]:
+        """Legacy `service_role` keys are JWTs and also go in `Authorization`. The newer `sb_secret_...` keys
+        are opaque: they must only be sent as `apikey` (the gateway rejects them as a Bearer token)."""
+        headers = {"apikey": key}
+        if key.startswith("eyJ"):
+            headers["Authorization"] = f"Bearer {key}"
+        return headers
 
     async def aclose(self) -> None:
         await self._client.aclose()
