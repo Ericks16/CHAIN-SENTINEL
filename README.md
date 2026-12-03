@@ -79,6 +79,10 @@ frontend/   Next.js app (app, components, hooks, services, lib, types)
 docs/       Architecture and development plan
 ```
 
+## License
+
+[MIT](LICENSE)
+
 ## Security
 
 API keys live only in the backend `.env` (git-ignored) and are never sent to the browser. The browser talks to a Next.js proxy (`/api/backend/*`). Inputs are validated server-side and the analysis endpoint is rate-limited. The app never handles wallet private keys or seed phrases.
