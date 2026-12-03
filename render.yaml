@@ -1,0 +1,42 @@
+# Render Blueprint for the ChainSentinel API. See docs/DEPLOYMENT.md.
+# Values marked `sync: false` are asked for in the Render dashboard; secrets never live in this file.
+services:
+  - type: web
+    name: chainsentinel-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # --no-proxy-headers: uvicorn must not rewrite the client IP from X-Forwarded-For on its own; the app does
+    # it explicitly and safely (TRUSTED_PROXY_COUNT). Verified: with uvicorn's default, a client could dodge the
+    # rate limit by spoofing the header.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-proxy-headers
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: ENVIRONMENT
+        value: production
+      # 0 = ignore X-Forwarded-For (safe, but then all users share one rate-limit bucket behind the proxies).
+      # Only raise it after verifying how Vercel and Render set that header (docs/DEPLOYMENT.md, "Rate limits").
+      # A wrong value lets clients dodge the limit by spoofing the header.
+      - key: TRUSTED_PROXY_COUNT
+        value: "0"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: COINGECKO_API_KEY
+        sync: false
+      - key: COINGECKO_PLAN # demo or pro, matching the key type
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: CORS_ORIGINS # your Vercel URL, e.g. https://chainsentinel.vercel.app
+        sync: false
+      - key: APP_ORIGIN # same URL: shown inside the message the wallet signs
+        sync: false

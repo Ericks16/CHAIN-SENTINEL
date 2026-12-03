@@ -182,6 +182,23 @@ Tables: `watchlist (wallet, token, last snapshot)`, `alerts`, `reports (summary 
 - `npm audit` reports advisories in `stream-json` → `jayson` → `@solana/web3.js`, pulled in by the wallet adapter. No upstream fix exists; we use no Solana RPC from the browser and run no JSON-RPC server, but re-check on upgrades.
 - Phantom itself could not be driven in the test environment (no extension). Verified instead: the sign-in protocol end to end with a throwaway ed25519 key against the live backend through the proxy, the no-wallet UI state, and the signed-in UI via the resulting session cookie.
 
+## Production hardening (Sprint 5)
+
+Deploy steps are in [DEPLOYMENT.md](DEPLOYMENT.md); this section records what was verified and what was found.
+
+- **Client IP and rate limits.** `client_ip()` reads `X-Forwarded-For` only when `TRUSTED_PROXY_COUNT > 0`, taking the n-th entry from the right (anything to its left is client-supplied). Default `0` ignores the header.
+  Two measured findings drove this:
+  1. Next's own rewrite proxy (`next start`) forwards the client's `X-Forwarded-For` **untouched and appends nothing**.
+  2. uvicorn's default `--proxy-headers` trusts `127.0.0.1` and rewrote `request.client` from that header *before the app saw it*, so a client could dodge the limit by spoofing it. This was reproduced (25 requests with fake headers all returned 200 against a limit of 20) and fixed by running uvicorn with `--no-proxy-headers` (now in `render.yaml` and `.claude/launch.json`); after the fix the same test gives 20×200 + 5×429.
+  Consequence: behind Vercel + Render the safe default makes all users share one bucket. Per-user limits require verifying how those platforms set the header (procedure in DEPLOYMENT.md section 6); that could not be verified without deploying.
+- **Limiter memory.** Idle keys are purged periodically, so the dict cannot grow without bound.
+- **Access log and headers.** One line per request (method, path, status, duration, request id), never query strings, headers, cookies or bodies (tested). Every API response has `X-Request-ID`, `X-Content-Type-Options: nosniff` and `Cache-Control: no-store`.
+- **Startup warnings** (`production_warnings`): in `ENVIRONMENT=production` the app logs every legal-but-wrong setting (no Supabase, localhost CORS/APP_ORIGIN, no session secret, no CoinGecko key, proxy count 0).
+- **Cookie** in production: `HttpOnly; Secure; SameSite=Lax; Max-Age=7d` (verified on a production-mode run).
+- **Frontend**: security headers (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`), error boundary (`retry`, the API of this Next version) and 404 page, brand icon (the scaffold's default favicon was removed). A Vercel build **fails** if `BACKEND_URL` is missing instead of silently proxying to localhost; rewrites are baked at build time.
+- **CI** (`.github/workflows/ci.yml`): backend tests; frontend typecheck, lint and build. Live tests skip themselves without keys. It has not run on GitHub yet (it runs on the first push).
+- **Not done:** Content-Security-Policy (needs nonce tuning with real wallet extensions); shared (Redis) rate-limit and challenge stores for multi-instance deployments; scheduled alerts.
+
 ### Documented but NOT used yet
 
 | Endpoint | Why not |

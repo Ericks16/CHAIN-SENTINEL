@@ -50,6 +50,11 @@ class Settings(BaseSettings):
     analyze_rate_limit_requests: int = Field(default=20, ge=1)
     analyze_rate_limit_window_seconds: int = Field(default=60, ge=1)
 
+    # Trusted reverse proxies that append to X-Forwarded-For. 0 ignores the header (safe default; behind a
+    # proxy all users then share one rate-limit bucket). Raise only after verifying your platform's behavior:
+    # a wrong value lets clients dodge the limit by spoofing the header. See docs/DEPLOYMENT.md.
+    trusted_proxy_count: int = Field(default=0, ge=0, le=5)
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
@@ -68,3 +73,26 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def production_warnings(settings: Settings) -> list[str]:
+    """Misconfigurations that are legal but wrong for a public deployment. Logged at startup."""
+    if settings.environment != "production":
+        return []
+    warnings: list[str] = []
+    if settings.coingecko_api_key is None:
+        warnings.append("COINGECKO_API_KEY is not set: every token lookup will fail.")
+    if settings.session_secret is None:
+        warnings.append("SESSION_SECRET is not set: wallet sign-in, watchlist and reports are disabled.")
+    if not (settings.supabase_url and settings.supabase_service_role_key):
+        warnings.append("Supabase is not configured: using local SQLite, so watchlists and reports are lost on every redeploy.")
+    if any("localhost" in origin or "127.0.0.1" in origin for origin in settings.cors_origin_list):
+        warnings.append("CORS_ORIGINS contains a localhost origin.")
+    if "localhost" in settings.app_origin:
+        warnings.append("APP_ORIGIN is a localhost URL: wallets will be asked to sign a message for the wrong site.")
+    if settings.trusted_proxy_count == 0:
+        warnings.append(
+            "TRUSTED_PROXY_COUNT is 0: safe, but behind a reverse proxy all users share one rate-limit bucket "
+            "(verify your platform's X-Forwarded-For handling before raising it)."
+        )
+    return warnings

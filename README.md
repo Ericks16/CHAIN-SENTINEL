@@ -38,8 +38,10 @@ Data is stored in a local SQLite file (`data/`, git-ignored) unless you configur
 cd backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000 --no-proxy-headers
 ```
+
+(`--no-proxy-headers` keeps uvicorn from trusting `X-Forwarded-For` on its own; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), "Production hardening".)
 
 Interactive API docs at http://127.0.0.1:8000/docs.
 
@@ -53,6 +55,11 @@ npm run dev
 
 > **Windows path with `&`** (e.g. `TAPIA & REYES`): npm's `.bin` shims break, so `npm run …` and `npx …` fail. Either move the repo to a path without `&` (recommended) or run the tools directly:
 > `node node_modules/next/dist/bin/next dev` · `node node_modules/typescript/bin/tsc --noEmit` · `node node_modules/eslint/bin/eslint.js .`
+
+## Deploy
+
+Backend on Render (`render.yaml`), frontend on Vercel, data on Supabase. Step-by-step guide with a verification
+checklist: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Live demo script: [docs/DEMO.md](docs/DEMO.md).
 
 ## Test
 

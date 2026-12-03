@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -8,9 +9,10 @@ from app.api.routes import account as account_routes
 from app.api.routes import auth as auth_routes
 from app.api.routes import health, tokens
 from app.api.routes import investigations as investigations_routes
-from app.core.config import Settings, get_settings
+from app.core.config import Settings, get_settings, production_warnings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
+from app.core.middleware import request_context
 from app.services.account import AccountService
 from app.services.auth import AuthService
 from app.services.coingecko import CoinGeckoService
@@ -48,6 +50,10 @@ def create_app(
     app.state.account = AccountService(settings, store, service)
     app.state.settings = settings
 
+    for warning in production_warnings(settings):
+        logging.getLogger("chainsentinel.config").warning(warning)
+
+    app.middleware("http")(request_context)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,  # explicit origins only: required when credentials are allowed

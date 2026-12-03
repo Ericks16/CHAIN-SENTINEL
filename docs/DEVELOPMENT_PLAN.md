@@ -61,8 +61,14 @@
 - [ ] **Phantom in a real browser** (the test environment has no extension).
 - Follow-ups: scheduled alerts (cron/worker), session revocation, challenge store outside process memory.
 
-**Sprint 5 — Deploy & polish**
-- Vercel (frontend), Render (backend), env wiring, monitoring, demo script.
+**Sprint 5 — Deploy & polish — PREPARED (not deployed)**
+- [x] `render.yaml` blueprint, Vercel env contract (fails the build without `BACKEND_URL`), GitHub Actions CI, [DEPLOYMENT.md](DEPLOYMENT.md).
+- [x] Production hardening with measured findings: spoofable rate limit via uvicorn proxy headers (fixed), proxy-aware client IP, access log + request ids, startup warnings, `Secure` cookie, security headers.
+- [x] Error boundary, 404 page, brand icon; [DEMO.md](DEMO.md) with script, fallbacks and honest Q&A.
+- [x] 155 backend tests; smoke test passes against a production-mode build (`ENVIRONMENT=production`, `next start`).
+- [ ] **Deploy** (needs Supabase, Render and Vercel accounts and the owner's go-ahead), then run the verification checklist.
+- [ ] **Verify behind the real proxies**: `X-Forwarded-For` handling on Vercel/Render, Phantom sign-in, Supabase persistence.
+- Follow-ups: CSP, Redis for rate-limit/challenge state, scheduled alerts, session revocation.
 
 ## Definition of done
 
