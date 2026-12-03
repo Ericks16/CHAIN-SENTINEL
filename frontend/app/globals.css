@@ -1,0 +1,97 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-brand: var(--primary);
+  --color-brand-deep: var(--brand-deep);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+/* ChainSentinel is dark-first: the palette lives on :root and the app always renders dark. */
+:root {
+  --background: #080d12;
+  --foreground: #f4f7fa;
+  --card: #111923;
+  --card-foreground: #f4f7fa;
+  --popover: #111923;
+  --popover-foreground: #f4f7fa;
+  --primary: #28d17c;
+  --brand-deep: #16a66a;
+  --primary-foreground: #04140c;
+  --secondary: #18232d;
+  --secondary-foreground: #f4f7fa;
+  --muted: #18232d;
+  --muted-foreground: #8b9aa9;
+  --accent: #18232d;
+  --accent-foreground: #f4f7fa;
+  --destructive: #f0616d;
+  --warning: #f5b84b;
+  --border: rgb(255 255 255 / 8%);
+  --input: rgb(255 255 255 / 12%);
+  --ring: #28d17c;
+  --radius: 0.625rem;
+  --sidebar: #0b1118;
+  --sidebar-foreground: #f4f7fa;
+  --sidebar-primary: #28d17c;
+  --sidebar-primary-foreground: #04140c;
+  --sidebar-accent: #18232d;
+  --sidebar-accent-foreground: #f4f7fa;
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-ring: #28d17c;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
